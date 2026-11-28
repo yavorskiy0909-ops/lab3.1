@@ -2,14 +2,14 @@ from dataclasses import dataclass, fields
 from enum import Enum
 
 
-class MediaType(Enum):
+class MediaType(Enum): #Перечисление типов медиа-элементов
     BOOK = "книга"
     FILM = "фильм"
     GAME = "игра"
     MUSIC = "музыка"
 
 
-class Status(Enum):
+class Status(Enum): #Перечисление статусов медиа-элементов
     WANT = "хочу изучить"
     IN_PROGRESS = "в процессе"
     DONE = "изучено"
@@ -17,7 +17,7 @@ class Status(Enum):
 
 
 @dataclass
-class MediaItem:
+class MediaItem: #Класс базового медиа-элемента
     id: int
     media_type: MediaType
     title: str
@@ -26,17 +26,17 @@ class MediaItem:
     status: Status = Status.WANT
     rating: int | None = None
 
-    def describe(self) -> str:
+    def describe(self) -> str: #Вывод информации о медиа-элементе
         return f"{self.title} ({self.year}) — {self.author}"
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict: #Преобразование в словарь
         d = dict(self.__dict__)
         d["media_type"] = self.media_type.value
         d["status"] = self.status.value
         return d
 
     @classmethod
-    def from_dict(cls, d: dict) -> "MediaItem":
+    def from_dict(cls, d: dict) -> "MediaItem": #Создание экземпляра из словаря
         data = dict(d)
         data["media_type"] = MediaType(data["media_type"])
         if "status" in data:
@@ -50,17 +50,17 @@ class MediaItem:
 
 
 @dataclass
-class Book(MediaItem):
+class Book(MediaItem): #Дополнительный класс для книг, наследуется от MediaItem
     pages: int = 0
 
 
 @dataclass
-class Film(MediaItem):
+class Film(MediaItem): #Дополнительный класс для фильмов, наследуется от MediaItem
     director: str = ""
 
 
 @dataclass
-class Game(MediaItem):
+class Game(MediaItem): #Дополнительный класс для игр, наследуется от MediaItem
     platform: str = ""
 
 

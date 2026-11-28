@@ -7,13 +7,13 @@ from logic import Catalog
 DATA_FILE = "data.json"
 
 
-def save(catalog: Catalog) -> None:
+def save(catalog: Catalog) -> None: #Сохранение каталога в файл
     data = {"items": [item.to_dict() for item in catalog.items]}
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def load() -> Catalog:
+def load() -> Catalog: #Загрузка каталога из файла
     catalog = Catalog()
     if not os.path.exists(DATA_FILE):
         return catalog

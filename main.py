@@ -3,7 +3,7 @@ from logic import Catalog
 from models import MediaType, Status
 
 
-def input_int(prompt: str, default: int | None = None,
+def input_int(prompt: str, default: int | None = None, # Ввод целого числа с проверкой
               allow_empty: bool = False) -> int | None:
     while True:
         raw = input(prompt).strip()
@@ -17,7 +17,35 @@ def input_int(prompt: str, default: int | None = None,
         print("Нужны только цифры, попробуйте ещё раз.")
 
 
-def input_media_type() -> MediaType:
+def delete_item_flow(catalog, items=None) -> None: #Удаление элемента из каталога
+    if items is None:
+        items = catalog.items
+    if not items:
+        print("Удалять нечего — список пуст.")
+        return
+
+    for num, item in enumerate(items, start=1):
+        print(f"  {num} — [{item.id}] {item.describe()} ({item.media_type.value})")
+
+    raw = input("Номер для удаления (Enter — отмена): ").strip()
+    if not raw:
+        print("Отменено.")
+        return
+    if not raw.isdigit() or not 1 <= int(raw) <= len(items):
+        print("Нет такого номера.")
+        return
+
+    item = items[int(raw) - 1]
+    confirm = input(f"Удалить '{item.title}'? (y/n): ").strip().lower()
+    if confirm != "y":
+        print("Отменено.")
+        return
+
+    catalog.delete_item(item.id)
+    print(f"Удалено: [{item.id}] {item.title}")
+
+
+def input_media_type() -> MediaType: # Ввод типа медиа с проверкой
     options = [
         (MediaType.BOOK, "книга"),
         (MediaType.FILM, "фильм"),
@@ -34,7 +62,7 @@ def input_media_type() -> MediaType:
         print("Введите цифру от 1 до 4.")
 
 
-def input_status() -> Status:
+def input_status() -> Status: # Ввод статуса с проверкой
     options = [
         (Status.WANT, "хочу изучить"),
         (Status.IN_PROGRESS, "в процессе"),
@@ -51,13 +79,13 @@ def input_status() -> Status:
         print("Введите цифру от 1 до 4.")
 
 
-def print_item(item) -> None:
+def print_item(item) -> None: # Вывод информации о медиа-элементе
     rating = item.rating if item.rating is not None else "—"
     print(f"[{item.id}] {item.describe()} | {item.media_type.value} | "
           f"{item.status.value} | оценка: {rating}")
 
 
-def select_item(catalog: Catalog):
+def select_item(catalog: Catalog):  # Выбор элемента из каталога
     if not catalog.items:
         print("Список пуст — сначала что-нибудь добавьте.")
         return None
@@ -72,7 +100,7 @@ def select_item(catalog: Catalog):
         print("Введите цифру из списка.")
 
 
-def change_status(catalog: Catalog, item) -> None:
+def change_status(catalog: Catalog, item) -> None: # Изменение статуса медиа-элемента
     status = input_status()
     rating = input_int("Оценка (0–10, Enter — нет): ", allow_empty=True)
     if rating is not None and not 0 <= rating <= 10:
@@ -86,12 +114,13 @@ def main():
     catalog = load()
     while True:
         print("\n=== My Lovable Memes ===")
-        print("1 — добавить объект, 2 — список, 3 — найти, "
-              "4 — сменить статус, 5 — фильтр по статусу, 0 — выход")
+        print("1 — добавить, 2 — список, 3 — найти, 4 — сменить статус, "
+              "5 — фильтр по статусу, 6 — удалить, 0 — выход")
+
         choice = input("> ").strip()
 
-        match choice:
-            case "1":
+        match choice: #Менеджер выбора действий пользователя
+            case "1": #Cоздание нового медиа-элемента
                 media_type = input_media_type()
                 title = input("Название: ")
                 year = input_int("Год: ")
@@ -107,13 +136,13 @@ def main():
                 item = catalog.add_item(media_type, title, year, author, **kwargs)
                 print(f"Добавлено: [{item.id}] {item.title}")
 
-            case "2":
+            case "2": #Вывод списка медиа-элементов 
                 if not catalog.items:
                     print("Список пуст.")
                 for item in catalog.items:
                     print_item(item)
 
-            case "3":
+            case "3": #Поиск медиа-элемента по названию
                 query = input("Что ищем: ")
                 found = catalog.find(query)
                 if not found:
@@ -126,12 +155,12 @@ def main():
                 if raw.isdigit() and 1 <= int(raw) <= len(found):
                     change_status(catalog, found[int(raw) - 1])
 
-            case "4":
+            case "4": #Смена статуса медиа-элемента    
                 item = select_item(catalog)
                 if item is not None:
                     change_status(catalog, item)
 
-            case "5":
+            case "5": #Фильтр медиа-элементов по статусу
                 status = input_status()
                 rows = catalog.by_status(status)
                 if not rows:
@@ -139,7 +168,10 @@ def main():
                 for item in rows:
                     print_item(item)
 
-            case "0":
+            case "6": #Удаление медиа-элемента из каталога
+                delete_item_flow(catalog)
+
+            case "0": #Выход из программы
                 save(catalog)
                 print("Данные сохранены. До встречи!")
                 break
