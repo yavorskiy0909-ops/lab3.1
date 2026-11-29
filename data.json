@@ -1,14 +1,14 @@
 {
   "items": [
     {
-      "id": 1,
-      "media_type": "игра",
-      "title": "bhjk",
-      "year": 868,
-      "author": "hj",
-      "status": "в процессе",
-      "rating": 4,
-      "platform": "ll"
+      "id": 2,
+      "media_type": "фильм",
+      "title": "sad",
+      "year": 123,
+      "author": "234",
+      "status": "хочу изучить",
+      "rating": null,
+      "director": "768"
     }
   ]
 }
